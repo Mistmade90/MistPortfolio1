@@ -215,6 +215,11 @@ Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</spa
       <button type="button" data-g="IRF">IRF</button>
       <button type="button" data-g="JTGR">JTGR</button>
     </div>
+    <div class="sorts mono" id="game-sorts">Sort by
+      <button type="button" class="on" data-k="visits">Visits</button>
+      <button type="button" data-k="playing">Playing now</button>
+      <button type="button" data-k="favs">Favorites</button>
+    </div>
     <div class="live-count mono" id="live-count" hidden><i></i><b id="live-num">0</b> players in these games right now</div>
   </div>
   <div class="games" id="games-grid"></div>
@@ -259,6 +264,7 @@ Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</spa
       <p>Have a project or an idea? Reach out through any of these.</p>
       <div class="contact-links">
         <button class="mono" type="button" id="vcard">Save as contact</button>
+        <button class="mono" type="button" id="print">Print or save as PDF</button>
         <a class="mono" href="mailto:mistmade90@gmail.com" id="copy-mail">mistmade90@gmail.com</a>
         <a class="mono" href="https://www.roblox.com/search/users?keyword=Mistmade90" target="_blank" rel="noopener">Roblox Mistmade90</a>
         <a class="mono" href="#" id="copy-discord">Discord mistmade90</a>
@@ -282,6 +288,7 @@ Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</spa
     <button type="button" data-a="violet" title="Violet"></button>
     <button type="button" data-a="rose" title="Rose"></button>
   </div>
+  <button class="mode mono" id="share" type="button">Share</button>
   <button class="mode mono" id="lite" type="button">Lite mode</button>
   <button class="mode mono" id="mode" type="button">Imperial mode</button>
   <a href="#home" class="mono">Back to top ↑</a>
@@ -296,7 +303,6 @@ Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</spa
   <a href="#pricing" data-s="pricing" title="Pricing"></a>
   <a href="#contact" data-s="contact" title="Contact"></a>
 </nav>
-<div id="ring" aria-hidden="true"></div>
 <div class="pal" id="pal" hidden>
   <div class="pal-box">
     <input id="pal-in" placeholder="Type a command or search" autocomplete="off" spellcheck="false" aria-label="Command palette">

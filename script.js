@@ -247,7 +247,7 @@
     out.scrollTop = out.scrollHeight;
   };
   const commands = {
-    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   discord   imperial   matrix   hyperspace   palette   games   neofetch   fortune   ls   time   clear', 'Tip  press Ctrl K anywhere for the command palette'],
+    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   discord   imperial   matrix   hyperspace   palette   games   neofetch   fortune   ls   time   clear', 'more  roll   coinflip   theme teal   theme violet   theme rose   theme amber', 'Tip  press Ctrl K for the command palette or the keys 1 to 7 to jump between sections'],
     whoami: () => ['Mistmade, developer and scripter. Head Developer at BTGE.'],
     skills: () => ['JavaScript, Luau, Lua and Python'],
     work: () => ['BTGE  Head Developer, Head Scripter (current)', 'IRF   Scripter, Contractor (current)', 'JTGR  Deputy Head Developer, Head Scripter (former)'],
@@ -424,6 +424,28 @@
     toast('Contact saved');
   });
 
+  $('#print').addEventListener('click', () => window.print());
+
+  $('#share').addEventListener('click', () => {
+    const data = { title: document.title, url: location.href.split('#')[0] };
+    if (navigator.share) navigator.share(data).catch(() => {});
+    else navigator.clipboard?.writeText(data.url).then(() => toast('Link copied'), () => toast(data.url));
+  });
+
+  ['amber', 'teal', 'violet', 'rose'].forEach((a) => { commands['theme ' + a] = () => { setAccent(a); return ['Accent set to ' + a]; }; });
+  commands.theme = () => ['Usage  theme amber, theme teal, theme violet or theme rose'];
+  commands.roll = () => ['You rolled a ' + (1 + Math.floor(Math.random() * 20)) + ' on the d20'];
+  commands.coinflip = () => [Math.random() < .5 ? 'Heads' : 'Tails'];
+  commands.echo = () => ['echo needs text, but I only take simple commands here'];
+
+  const sections = ['#home', '#about', '#skills', '#projects', '#games', '#pricing', '#contact'];
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !pal.hidden) return;
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    const n = Number(e.key);
+    if (n >= 1 && n <= sections.length) location.hash = sections[n - 1];
+  });
+
   let pfpClicks = 0;
   let pfpTimer = 0;
   $('.pfp').addEventListener('click', () => {
@@ -510,21 +532,6 @@
   window.__hyper = hyperspace;
 
   if (matchMedia('(hover:hover)').matches) {
-    const ring = $('#ring');
-    let rx = 0, ry = 0, tx = 0, ty = 0, raf2 = 0;
-    const loop = () => {
-      rx += (tx - rx) * .2; ry += (ty - ry) * .2;
-      ring.style.transform = `translate(${rx}px,${ry}px)`;
-      raf2 = Math.abs(tx - rx) + Math.abs(ty - ry) > .3 ? requestAnimationFrame(loop) : 0;
-    };
-    addEventListener('pointermove', (e) => {
-      tx = e.clientX; ty = e.clientY;
-      ring.style.opacity = .7;
-      if (!raf2) raf2 = requestAnimationFrame(loop);
-    }, { passive: true });
-    document.addEventListener('pointerover', (e) => ring.classList.toggle('big', !!(e.target.closest && e.target.closest('a,button,summary,input,textarea'))));
-    document.addEventListener('mouseleave', () => { ring.style.opacity = 0; });
-
     const hi = $('.hero-inner');
     const heroEl = $('.hero');
     let pr = 0;
@@ -623,7 +630,8 @@
   const renderGames = () => {
     grid.textContent = '';
     const active = $('#game-tabs .on').dataset.g;
-    gamesData.filter((g) => active === 'all' || g.tag === active).forEach((g) => {
+    const key = $('#game-sorts .on').dataset.k;
+    gamesData.filter((g) => active === 'all' || g.tag === active).sort((a, b) => (b[key] || 0) - (a[key] || 0)).forEach((g) => {
       const a = document.createElement('a');
       a.className = 'card game';
       a.href = `https://www.roblox.com/games/${g.place}`;
@@ -682,6 +690,12 @@
     const b = e.target.closest('button');
     if (!b) return;
     $$('#game-tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    renderGames();
+  });
+  $('#game-sorts').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $$('#game-sorts button').forEach((x) => x.classList.toggle('on', x === b));
     renderGames();
   });
   loadGames();

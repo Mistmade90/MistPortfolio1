@@ -211,10 +211,36 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 .dc-music.idle .eq{display:none}
 
-#ring{position:fixed;top:0;left:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--a1);border-radius:50%;pointer-events:none;z-index:9990;opacity:0;transition:opacity .3s,width .2s,height .2s,margin .2s,background .2s;will-change:transform}
-#ring.big{width:58px;height:58px;margin:-29px 0 0 -29px;background:rgba(232,162,74,.1)}
-@media (hover:none){#ring{display:none}}
-html.lite #ring,html.lite .shoot{display:none!important}
+html.lite .shoot{display:none!important}
+
+:focus-visible{outline:2px solid var(--a1);outline-offset:3px;border-radius:6px}
+input:focus-visible,textarea:focus-visible{outline:none}
+
+.sorts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.74rem;color:var(--mute)}
+.sorts button{background:none;border:none;color:var(--mute);cursor:pointer;padding:4px 2px;border-bottom:1px solid transparent;font-size:.74rem}
+.sorts button:hover{color:var(--text)}
+.sorts button.on{color:var(--a1);border-color:var(--a1)}
+
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#111!important}
+  body::before,.hero::before,.hero::after,.hero-bg,.shoot,.nav,.dots,#glow,#totop,#progress,.marquee,.scroll-hint,.term,.tt,.code,.dc,.rb,.pal,.toast,.footer .mode,.accents,.cta,.faq,.games-top,.contact form,.copy,#vcard,#print,#share{display:none!important}
+  *{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
+  .reveal{opacity:1!important;transform:none!important}
+  .hero{min-height:0;padding:0 0 14px;text-align:left;display:block}
+  .hero-inner{transform:none!important;max-width:none}
+  .pfp{width:90px;height:90px;border:1px solid #999;float:right}
+  .grad,.logo{background:none!important;color:#111!important;-webkit-text-fill-color:#111!important}
+  .card,.project,.game{background:#fff!important;border:1px solid #bbb!important;color:#111!important;break-inside:avoid}
+  .project{background:#fff!important;min-height:0}
+  .card p,.lead,.role,.org,.members,.topgame,.game-meta{color:#333!important}
+  .section{padding:18px 0 6px;max-width:none}
+  .sec-head{margin-bottom:12px}
+  .sec-head h2,.contact h2{font-size:1.6rem}
+  a{color:#111!important}
+  .games{grid-template-columns:repeat(4,1fr)}
+  .game img{display:none}
+}
 #hyper{position:fixed;inset:0;width:100%;height:100%;z-index:998;pointer-events:none;transition:opacity .5s}
 
 .tt{margin-top:16px;padding:0;overflow:hidden;background:rgba(8,9,13,.85)}
