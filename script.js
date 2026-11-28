@@ -319,21 +319,125 @@
   try { savedAccent = localStorage.getItem('accent') || 'amber'; } catch (e) {}
   setAccent(savedAccent);
 
-  addEventListener('pointerdown', (e) => {
-    if (e.target.closest('input,textarea,.pal')) return;
-    for (let i = 0; i < 9; i++) {
+  const burst = (x, y, n = 9) => {
+    if (document.documentElement.classList.contains('lite')) return;
+    for (let i = 0; i < n; i++) {
       const s = document.createElement('i');
       s.className = 'spark';
-      const ang = (Math.PI * 2 * i) / 9 + Math.random() * .5;
+      const ang = (Math.PI * 2 * i) / n + Math.random() * .5;
       const dist = 26 + Math.random() * 30;
-      s.style.left = e.clientX + 'px';
-      s.style.top = e.clientY + 'px';
+      s.style.left = x + 'px';
+      s.style.top = y + 'px';
       s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
       s.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
       document.body.appendChild(s);
       setTimeout(() => s.remove(), 650);
     }
+  };
+  addEventListener('pointerdown', (e) => { if (!e.target.closest('input,textarea,.pal')) burst(e.clientX, e.clientY); });
+
+  const liteBtn = $('#lite');
+  const setLite = (on) => {
+    document.documentElement.classList.toggle('lite', on);
+    liteBtn.textContent = on ? 'Lite mode on' : 'Lite mode';
+    try { localStorage.setItem('lite', on ? '1' : '0'); } catch (e) {}
+  };
+  liteBtn.addEventListener('click', () => { const on = !document.documentElement.classList.contains('lite'); setLite(on); toast(on ? 'Lite mode on, effects off' : 'Lite mode off'); });
+  try { if (localStorage.getItem('lite') === '1') setLite(true); } catch (e) {}
+
+  const snippets = [
+    'local Players = game:GetService("Players")',
+    'for i = 1, 10 do print(i) end',
+    'print("Hello from Luau")',
+    'task.wait(1)',
+    'part.Touched:Connect(function(hit) end)',
+    'local speed = humanoid.WalkSpeed * 2',
+    'game.Players.PlayerAdded:Connect(onJoin)'
+  ];
+  const ttText = $('#tt-text');
+  const ttIn = $('#tt-in');
+  let ttSnippet = '';
+  let ttStart = 0;
+  let ttTimer = 0;
+  let ttBest = 0;
+  try { ttBest = Number(localStorage.getItem('ttBest')) || 0; } catch (e) {}
+  setText('#tt-best', ttBest);
+  const ttRender = () => {
+    ttText.textContent = '';
+    const typed = ttIn.value;
+    ttSnippet.split('').forEach((ch, i) => {
+      const s = document.createElement('span');
+      s.textContent = ch;
+      if (i < typed.length) s.className = typed[i] === ch ? 'ok' : 'bad';
+      else if (i === typed.length) s.className = 'cur';
+      ttText.appendChild(s);
+    });
+  };
+  const ttStats = () => {
+    const typed = ttIn.value;
+    const secs = ttStart ? (Date.now() - ttStart) / 1000 : 0;
+    let ok = 0;
+    for (let i = 0; i < typed.length; i++) if (typed[i] === ttSnippet[i]) ok++;
+    setText('#tt-time', secs.toFixed(1));
+    setText('#tt-acc', typed.length ? Math.round(ok / typed.length * 100) : 100);
+    setText('#tt-wpm', secs > 0.5 ? Math.round((ok / 5) / (secs / 60)) : 0);
+  };
+  const ttNew = () => {
+    clearInterval(ttTimer);
+    ttStart = 0;
+    ttIn.value = '';
+    $('#tt').classList.remove('done');
+    ttSnippet = snippets[Math.floor(Math.random() * snippets.length)];
+    ttRender();
+    ttStats();
+  };
+  ttIn.addEventListener('input', () => {
+    if (!ttStart) { ttStart = Date.now(); ttTimer = setInterval(ttStats, 100); }
+    if (ttIn.value.length > ttSnippet.length) ttIn.value = ttIn.value.slice(0, ttSnippet.length);
+    ttRender();
+    ttStats();
+    if (ttIn.value === ttSnippet) {
+      clearInterval(ttTimer);
+      ttStats();
+      $('#tt').classList.add('done');
+      const w = Number($('#tt-wpm').textContent);
+      if (w > ttBest) { ttBest = w; setText('#tt-best', w); try { localStorage.setItem('ttBest', String(w)); } catch (e) {} toast('New best ' + w + ' WPM'); }
+      else toast('Done at ' + w + ' WPM');
+      setTimeout(ttNew, 2500);
+    }
   });
+  $('#tt-reset').addEventListener('click', ttNew);
+  ttNew();
+
+  $('#vcard').addEventListener('click', () => {
+    const card = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:Mistmade', 'N:;Mistmade;;;', 'TITLE:Developer and scripter', 'EMAIL:mistmade90@gmail.com', 'URL:https://www.roblox.com/users/797852761/profile', 'NOTE:Roblox Mistmade90. Discord mistmade90. JavaScript, Luau, Lua, Python.', 'END:VCARD'].join('\r\n');
+    const url = URL.createObjectURL(new Blob([card], { type: 'text/vcard' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'mistmade.vcf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Contact saved');
+  });
+
+  let pfpClicks = 0;
+  let pfpTimer = 0;
+  $('.pfp').addEventListener('click', () => {
+    pfpClicks++;
+    clearTimeout(pfpTimer);
+    pfpTimer = setTimeout(() => { pfpClicks = 0; }, 900);
+    if (pfpClicks >= 5) {
+      pfpClicks = 0;
+      const p = $('.pfp');
+      p.classList.add('spin');
+      setTimeout(() => p.classList.remove('spin'), 1000);
+      toast('Hello there');
+    }
+  });
+
+  setText('#updated', new Date(document.lastModified).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
 
   $('#copy-code').addEventListener('click', () => {
     navigator.clipboard?.writeText($('.code pre').textContent).then(() => toast('Code copied'), () => {});
@@ -575,6 +679,7 @@
 
   $('#copy-mail').addEventListener('click', (e) => {
     e.preventDefault();
+    burst(e.clientX, e.clientY, 26);
     navigator.clipboard?.writeText('mistmade90@gmail.com').then(() => toast('Email copied'), () => { location.href = 'mailto:mistmade90@gmail.com'; });
   });
   $('#copy-discord').addEventListener('click', (e) => {

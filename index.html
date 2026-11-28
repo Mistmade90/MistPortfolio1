@@ -9,11 +9,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/pfp.png">
-<meta name="theme-color" content="#07090b">
+<meta name="theme-color" content="#e8a24a">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Mistmade">
+<meta property="og:url" content="https://mistportfolio.vercel.app/">
 <meta property="og:title" content="Mistmade Developer">
 <meta property="og:description" content="JavaScript, Luau, Lua and Python developer. Head Developer and Head Scripter on large Roblox projects.">
-<meta property="og:image" content="https://mistmade90.github.io/MistPortfolio1/assets/pfp.png">
+<meta property="og:image" content="https://mistportfolio.vercel.app/assets/pfp.png">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -140,13 +142,26 @@ Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</spa
       <span class="prompt">$</span>
       <input id="term-in" spellcheck="false" aria-label="Terminal input" placeholder="type help and press enter">
     </form>
-    <div class="term-chips mono">
+    <div class="term-chips mono" id="term-chips">
       <button type="button" data-cmd="help">help</button>
       <button type="button" data-cmd="whoami">whoami</button>
       <button type="button" data-cmd="skills">skills</button>
       <button type="button" data-cmd="work">work</button>
       <button type="button" data-cmd="price">price</button>
       <button type="button" data-cmd="contact">contact</button>
+    </div>
+  </div>
+  <div class="tt card" id="tt">
+    <div class="code-head mono"><i></i><i></i><i></i><span>typing test</span><button type="button" class="copy mono" id="tt-reset">New snippet</button></div>
+    <div class="tt-body">
+      <p class="tt-text mono" id="tt-text" aria-label="Snippet to type"></p>
+      <input id="tt-in" class="mono" placeholder="Click here and type the line above" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Typing test input">
+      <div class="tt-stats mono">
+        <div><b id="tt-wpm">0</b><span>WPM</span></div>
+        <div><b id="tt-acc">100</b><span>Accuracy %</span></div>
+        <div><b id="tt-time">0.0</b><span>Seconds</span></div>
+        <div><b id="tt-best">0</b><span>Best WPM</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -215,6 +230,13 @@ Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</spa
     <h3>Bugs get fixed for free</h3>
     <p>If a bug shows up in something I made, I fix it without charging anything. You only pay for the product, and a product with errors gets repaired for free.</p>
   </div>
+  <ol class="flow">
+    <li><b>Message me</b><span>Write me on Discord and tell me what you need.</span></li>
+    <li><b>We talk it out</b><span>We go through the idea and what it takes.</span></li>
+    <li><b>Price is agreed</b><span>A fair price based on the effort, settled in DMs.</span></li>
+    <li><b>I build it</b><span>You get a clean, fast and working product.</span></li>
+    <li><b>Free fixes</b><span>If a bug shows up later, I fix it for free.</span></li>
+  </ol>
   <div class="faq">
     <details><summary>How do I order something</summary><p>Send me a message on Discord (mistmade90) and tell me what you need. We talk through it in DMs.</p></details>
     <details><summary>How much will it cost</summary><p>It depends on the effort. My prices are fair and always stay under 450€.</p></details>
@@ -230,6 +252,7 @@ Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</spa
       <h2>Let's build <span class="grad">something</span>.</h2>
       <p>Have a project or an idea? Reach out through any of these.</p>
       <div class="contact-links">
+        <button class="mono" type="button" id="vcard">Save as contact</button>
         <a class="mono" href="mailto:mistmade90@gmail.com" id="copy-mail">mistmade90@gmail.com</a>
         <a class="mono" href="https://www.roblox.com/search/users?keyword=Mistmade90" target="_blank" rel="noopener">Roblox Mistmade90</a>
         <a class="mono" href="#" id="copy-discord">Discord mistmade90</a>
@@ -246,13 +269,14 @@ Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</spa
 </main>
 
 <footer class="footer">
-  <span class="mono">© <span id="year"></span> Mistmade</span>
+  <span class="mono">© <span id="year"></span> Mistmade · updated <span id="updated"></span></span>
   <div class="accents" id="accents" aria-label="Accent color">
     <button type="button" data-a="amber" title="Amber"></button>
     <button type="button" data-a="teal" title="Teal"></button>
     <button type="button" data-a="violet" title="Violet"></button>
     <button type="button" data-a="rose" title="Rose"></button>
   </div>
+  <button class="mode mono" id="lite" type="button">Lite mode</button>
   <button class="mode mono" id="mode" type="button">Imperial mode</button>
   <a href="#home" class="mono">Back to top ↑</a>
 </footer>
