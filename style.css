@@ -192,6 +192,31 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .term-chips button{background:var(--card);border:1px solid var(--line);border-radius:100px;padding:5px 14px;font-size:.76rem;color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s}
 .term-chips button:hover{color:var(--text);border-color:var(--a1)}
 
+.shoot{position:absolute;z-index:0;width:140px;height:2px;background:linear-gradient(90deg,transparent,var(--a2));border-radius:2px;opacity:0;transform:rotate(28deg);pointer-events:none;animation:shoot 9s linear infinite}
+.shoot.s1{top:14%;left:8%;animation-delay:1s}
+.shoot.s2{top:26%;left:52%;animation-delay:4.5s;animation-duration:11s}
+.shoot.s3{top:8%;left:74%;animation-delay:7s;animation-duration:13s}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(28deg)}3%{opacity:.9}12%{opacity:0;transform:translate(260px,140px) rotate(28deg)}100%{opacity:0;transform:translate(260px,140px) rotate(28deg)}}
+
+.marquee .track.rev{animation-direction:reverse;animation-duration:34s;margin-top:4px}
+.marquee .track.rev span{font-size:clamp(1.1rem,2.4vw,1.7rem);-webkit-text-stroke:1px rgba(255,227,184,.3)}
+
+.hero-inner{transform:translate(var(--px,0),var(--py,0));transition:transform .25s ease-out}
+
+.eq{display:flex;align-items:flex-end;gap:3px;height:24px;flex:none;padding-right:4px}
+.eq i{width:3px;height:100%;background:#1db954;border-radius:2px;transform-origin:bottom;animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s;animation-duration:.7s}
+.eq i:nth-child(3){animation-delay:-.6s;animation-duration:1.1s}
+.eq i:nth-child(4){animation-delay:-.15s;animation-duration:.8s}
+@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.dc-music.idle .eq{display:none}
+
+#ring{position:fixed;top:0;left:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--a1);border-radius:50%;pointer-events:none;z-index:9990;opacity:0;transition:opacity .3s,width .2s,height .2s,margin .2s,background .2s;will-change:transform}
+#ring.big{width:58px;height:58px;margin:-29px 0 0 -29px;background:rgba(232,162,74,.1)}
+@media (hover:none){#ring{display:none}}
+html.lite #ring,html.lite .shoot{display:none!important}
+#hyper{position:fixed;inset:0;width:100%;height:100%;z-index:998;pointer-events:none;transition:opacity .5s}
+
 .tt{margin-top:16px;padding:0;overflow:hidden;background:rgba(8,9,13,.85)}
 .tt:hover{transform:none}
 .tt-body{padding:22px 24px 24px;display:grid;gap:16px}

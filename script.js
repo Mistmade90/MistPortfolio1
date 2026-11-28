@@ -247,7 +247,7 @@
     out.scrollTop = out.scrollHeight;
   };
   const commands = {
-    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   discord   imperial   matrix   palette   games   neofetch   fortune   ls   time   clear', 'Tip  press Ctrl K anywhere for the command palette'],
+    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   discord   imperial   matrix   hyperspace   palette   games   neofetch   fortune   ls   time   clear', 'Tip  press Ctrl K anywhere for the command palette'],
     whoami: () => ['Mistmade, developer and scripter. Head Developer at BTGE.'],
     skills: () => ['JavaScript, Luau, Lua and Python'],
     work: () => ['BTGE  Head Developer, Head Scripter (current)', 'IRF   Scripter, Contractor (current)', 'JTGR  Deputy Head Developer, Head Scripter (former)'],
@@ -261,6 +261,8 @@
     discord: () => ['mistmade90 on Discord, send me a DM'],
     imperial: () => { modeBtn.click(); return ['Toggled imperial mode']; },
     matrix: () => { window.__rain(); return ['Wake up']; },
+    hyperspace: () => { window.__hyper(); return ['Punch it']; },
+    warp: () => { window.__hyper(); return ['Punch it']; },
     games: () => gamesData.length ? gamesData.slice(0, 6).map((g) => `${g.tag}  ${g.name}  ${fmtVisits(g.visits)} visits`) : ['Still loading, try again in a second'],
     fortune: () => [['I have a bad feeling about this.', 'Do or do not. There is no try.', 'It is a trap.', 'The Force will be with you. Always.', 'Never tell me the odds.'][Math.floor(Math.random() * 5)]],
     neofetch: () => [
@@ -436,9 +438,6 @@
       toast('Hello there');
     }
   });
-
-  setText('#updated', new Date(document.lastModified).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
-
   $('#copy-code').addEventListener('click', () => {
     navigator.clipboard?.writeText($('.code pre').textContent).then(() => toast('Code copied'), () => {});
   });
@@ -476,6 +475,71 @@
   };
   window.__rain = rainOnce;
 
+  const hyperspace = () => {
+    if ($('#hyper')) return;
+    const cv = document.createElement('canvas');
+    cv.id = 'hyper';
+    document.body.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    cv.width = innerWidth; cv.height = innerHeight;
+    const cx = cv.width / 2, cy = cv.height / 2;
+    const maxR = Math.hypot(cx, cy);
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--a2').trim() || '#ffe3b8';
+    const stars = Array.from({ length: 110 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random() * maxR * .2, v: .6 + Math.random() * 1.4 }));
+    const t0 = performance.now();
+    const frame = (t) => {
+      const el = t - t0;
+      if (el > 3200) { cv.style.opacity = 0; setTimeout(() => cv.remove(), 600); return; }
+      const boost = 1 + Math.min(el / 500, 1) * 14;
+      ctx.fillStyle = 'rgba(7,9,11,.28)';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      stars.forEach((s) => {
+        const r0 = s.r;
+        s.r += s.v * boost * (1 + s.r / 120);
+        const x0 = cx + Math.cos(s.a) * r0, y0 = cy + Math.sin(s.a) * r0;
+        const x1 = cx + Math.cos(s.a) * s.r, y1 = cy + Math.sin(s.a) * s.r;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        if (s.r > maxR) { s.r = Math.random() * 20; s.a = Math.random() * Math.PI * 2; }
+      });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  window.__hyper = hyperspace;
+
+  if (matchMedia('(hover:hover)').matches) {
+    const ring = $('#ring');
+    let rx = 0, ry = 0, tx = 0, ty = 0, raf2 = 0;
+    const loop = () => {
+      rx += (tx - rx) * .2; ry += (ty - ry) * .2;
+      ring.style.transform = `translate(${rx}px,${ry}px)`;
+      raf2 = Math.abs(tx - rx) + Math.abs(ty - ry) > .3 ? requestAnimationFrame(loop) : 0;
+    };
+    addEventListener('pointermove', (e) => {
+      tx = e.clientX; ty = e.clientY;
+      ring.style.opacity = .7;
+      if (!raf2) raf2 = requestAnimationFrame(loop);
+    }, { passive: true });
+    document.addEventListener('pointerover', (e) => ring.classList.toggle('big', !!(e.target.closest && e.target.closest('a,button,summary,input,textarea'))));
+    document.addEventListener('mouseleave', () => { ring.style.opacity = 0; });
+
+    const hi = $('.hero-inner');
+    const heroEl = $('.hero');
+    let pr = 0;
+    heroEl.addEventListener('pointermove', (e) => {
+      if (pr || document.documentElement.classList.contains('lite')) return;
+      pr = requestAnimationFrame(() => {
+        const r = heroEl.getBoundingClientRect();
+        hi.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5) * -16 + 'px');
+        hi.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5) * -10 + 'px');
+        pr = 0;
+      });
+    });
+    heroEl.addEventListener('pointerleave', () => { hi.style.setProperty('--px', '0px'); hi.style.setProperty('--py', '0px'); });
+  }
+
   const pal = $('#pal');
   const palIn = $('#pal-in');
   const palList = $('#pal-list');
@@ -493,7 +557,8 @@
     ['Copy Discord name', 'copy', () => $('#copy-discord').click()],
     ['Open Roblox profile', 'link', () => window.open('https://www.roblox.com/users/797852761/profile', '_blank', 'noopener')],
     ['Toggle imperial mode', 'mode', () => $('#mode').click()],
-    ['Matrix rain', 'fun', rainOnce]
+    ['Matrix rain', 'fun', rainOnce],
+    ['Jump to hyperspace', 'fun', hyperspace]
   ];
   let palShown = palItems;
   let palSel = 0;
