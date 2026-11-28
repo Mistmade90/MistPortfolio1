@@ -53,6 +53,7 @@
       let cur = '';
       secs.forEach((s) => { if (y >= s.offsetTop - 200) cur = s.id; });
       navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+      $$('#dots a').forEach((a) => a.classList.toggle('on', a.dataset.s === cur));
       ticking = false;
     });
   }, { passive: true });
@@ -236,7 +237,7 @@
     out.scrollTop = out.scrollHeight;
   };
   const commands = {
-    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   discord   imperial   matrix   palette   ls   time   clear', 'Tip  press Ctrl K anywhere for the command palette'],
+    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   discord   imperial   matrix   palette   games   neofetch   fortune   ls   time   clear', 'Tip  press Ctrl K anywhere for the command palette'],
     whoami: () => ['Mistmade, developer and scripter. Head Developer at BTGE.'],
     skills: () => ['JavaScript, Luau, Lua and Python'],
     work: () => ['BTGE  Head Developer, Head Scripter (current)', 'IRF   Scripter, Contractor (current)', 'JTGR  Deputy Head Developer, Head Scripter (former)'],
@@ -250,6 +251,17 @@
     discord: () => ['mistmade90 on Discord, send me a DM'],
     imperial: () => { modeBtn.click(); return ['Toggled imperial mode']; },
     matrix: () => { window.__rain(); return ['Wake up']; },
+    games: () => gamesData.length ? gamesData.slice(0, 6).map((g) => `${g.tag}  ${g.name}  ${fmtVisits(g.visits)} visits`) : ['Still loading, try again in a second'],
+    fortune: () => [['I have a bad feeling about this.', 'Do or do not. There is no try.', 'It is a trap.', 'The Force will be with you. Always.', 'Never tell me the odds.'][Math.floor(Math.random() * 5)]],
+    neofetch: () => [
+      '  .-.    mist@portfolio',
+      ' (o o)   ----------------',
+      ' | O |   Role      Developer and scripter',
+      '  \\ /    Languages JavaScript, Luau, Lua, Python',
+      '   v     Roblox    Mistmade90',
+      '         Groups    BTGE, IRF, JTGR',
+      '         Prices    Always under 450€'
+    ],
     palette: () => { setTimeout(() => window.__palOpen(), 100); return ['Opening command palette']; },
     'sudo hire mist': () => ['Permission granted. Send me a DM and we start.'],
     sudo: () => ['Nice try. Only the Emperor has root access.'],
@@ -359,6 +371,7 @@
     ['Go to About', 'section', go('#about')],
     ['Go to Skills', 'section', go('#skills')],
     ['Go to Work', 'section', go('#projects')],
+    ['Go to Games', 'section', go('#games')],
     ['Go to Pricing', 'section', go('#pricing')],
     ['Go to Contact', 'section', go('#contact')],
     ['Open the terminal', 'focus', () => { $('.term').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#term-in').focus(), 500); }],
@@ -425,6 +438,76 @@
       .catch(() => {});
   });
 
+  const gameGroups = [['BTGE', 769797047], ['IRF', 872876], ['JTGR', 13467113]];
+  let gamesData = [];
+  const grid = $('#games-grid');
+  const renderGames = () => {
+    grid.textContent = '';
+    const active = $('#game-tabs .on').dataset.g;
+    gamesData.filter((g) => active === 'all' || g.tag === active).forEach((g) => {
+      const a = document.createElement('a');
+      a.className = 'card game';
+      a.href = `https://www.roblox.com/games/${g.place}`;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.width = 256; img.height = 256;
+      if (g.icon) img.src = g.icon;
+      const body = document.createElement('div');
+      body.className = 'game-body';
+      const tag = document.createElement('small');
+      tag.className = 'mono';
+      tag.textContent = g.tag;
+      const name = document.createElement('b');
+      name.textContent = g.name;
+      const meta = document.createElement('div');
+      meta.className = 'game-meta mono';
+      const v = document.createElement('span');
+      v.textContent = `${fmtVisits(g.visits)} visits`;
+      meta.appendChild(v);
+      if (g.favs) { const f = document.createElement('span'); f.textContent = `${fmtVisits(g.favs)} favorites`; meta.appendChild(f); }
+      if (g.playing) { const p = document.createElement('span'); p.className = 'live'; p.textContent = `${g.playing} playing now`; meta.appendChild(p); }
+      body.append(tag, name, meta);
+      a.append(img, body);
+      grid.appendChild(a);
+    });
+  };
+  const loadGames = () => {
+    Promise.all(gameGroups.map(([tag, id]) =>
+      fetch(`https://games.roproxy.com/v2/groups/${id}/games?accessFilter=2&limit=50&sortOrder=Desc`)
+        .then((r) => r.json())
+        .then((j) => (j.data || []).map((g) => ({ tag, id: g.id, name: g.name, place: g.rootPlace && g.rootPlace.id, visits: g.placeVisits || 0 })))
+        .catch(() => [])
+    )).then((lists) => {
+      gamesData = lists.flat().filter((g) => g.place).sort((a, b) => b.visits - a.visits);
+      if (!gamesData.length) return;
+      const ids = gamesData.map((g) => g.id).join(',');
+      return Promise.all([
+        fetch(`https://games.roproxy.com/v1/games?universeIds=${ids}`).then((r) => r.json()).catch(() => ({})),
+        fetch(`https://thumbnails.roproxy.com/v1/games/icons?universeIds=${ids}&size=256x256&format=Png`).then((r) => r.json()).catch(() => ({}))
+      ]).then(([stats, icons]) => {
+        const sm = {}; (stats.data || []).forEach((s) => { sm[s.id] = s; });
+        const im = {}; (icons.data || []).forEach((s) => { im[s.targetId] = s.imageUrl; });
+        gamesData.forEach((g) => { const s = sm[g.id] || {}; g.playing = s.playing || 0; g.favs = s.favoritedCount || 0; g.icon = im[g.id]; if (s.visits) g.visits = s.visits; });
+        gamesData.sort((a, b) => b.visits - a.visits);
+        renderGames();
+        const total = gamesData.reduce((n, g) => n + g.playing, 0);
+        $('#live-num').textContent = total.toLocaleString('en-GB');
+        $('#live-count').hidden = false;
+      });
+    });
+  };
+  $('#game-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $$('#game-tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    renderGames();
+  });
+  loadGames();
+  setInterval(() => { if (!document.hidden) loadGames(); }, 60000);
+
   const kon = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65];
   let ki = 0;
   addEventListener('keydown', (e) => {
@@ -450,10 +533,10 @@
       setText('#rb-name', u.displayName || u.name);
       setText('#rb-handle', u.name);
       const years = Math.floor((Date.now() - new Date(u.created)) / 31557600000);
-      setText('#rb-age', years);
+      countTo('#rb-age', years);
     }).catch(() => {});
-    fetch(`https://friends.roproxy.com/v1/users/${RBX}/friends/count`).then((r) => r.json()).then((j) => setText('#rb-friends', j.count)).catch(() => {});
-    fetch(`https://friends.roproxy.com/v1/users/${RBX}/followers/count`).then((r) => r.json()).then((j) => setText('#rb-followers', j.count)).catch(() => {});
+    fetch(`https://friends.roproxy.com/v1/users/${RBX}/friends/count`).then((r) => r.json()).then((j) => countTo('#rb-friends', j.count)).catch(() => {});
+    fetch(`https://friends.roproxy.com/v1/users/${RBX}/followers/count`).then((r) => r.json()).then((j) => countTo('#rb-followers', j.count)).catch(() => {});
     fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${RBX}&size=150x150&format=Png`).then((r) => r.json()).then((j) => {
       const url = j.data && j.data[0] && j.data[0].imageUrl;
       if (url) $('#rb-avatar').src = url;
