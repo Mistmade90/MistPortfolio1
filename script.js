@@ -236,7 +236,7 @@
     out.scrollTop = out.scrollHeight;
   };
   const commands = {
-    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   discord   imperial   ls   time   clear'],
+    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   discord   imperial   matrix   palette   ls   time   clear', 'Tip  press Ctrl K anywhere for the command palette'],
     whoami: () => ['Mistmade, developer and scripter. Head Developer at BTGE.'],
     skills: () => ['JavaScript, Luau, Lua and Python'],
     work: () => ['BTGE  Head Developer, Head Scripter (current)', 'IRF   Scripter, Contractor (current)', 'JTGR  Deputy Head Developer, Head Scripter (former)'],
@@ -249,6 +249,8 @@
     ls: () => ['about  skills  work  pricing  contact'],
     discord: () => ['mistmade90 on Discord, send me a DM'],
     imperial: () => { modeBtn.click(); return ['Toggled imperial mode']; },
+    matrix: () => { window.__rain(); return ['Wake up']; },
+    palette: () => { setTimeout(() => window.__palOpen(), 100); return ['Opening command palette']; },
     'sudo hire mist': () => ['Permission granted. Send me a DM and we start.'],
     sudo: () => ['Nice try. Only the Emperor has root access.'],
     clear: () => { out.textContent = ''; return []; }
@@ -282,6 +284,146 @@
   };
   modeBtn.addEventListener('click', () => { const on = !document.body.classList.contains('imperial'); setMode(on); if (on) toast('The Empire approves'); });
   try { if (localStorage.getItem('imperial') === '1') setMode(true); } catch (e) {}
+
+  const accentBtns = $$('#accents button');
+  const setAccent = (a) => {
+    if (a === 'amber') document.documentElement.removeAttribute('data-accent');
+    else document.documentElement.dataset.accent = a;
+    accentBtns.forEach((b) => b.classList.toggle('on', b.dataset.a === a));
+    try { localStorage.setItem('accent', a); } catch (e) {}
+  };
+  accentBtns.forEach((b) => b.addEventListener('click', () => { if (document.body.classList.contains('imperial')) setMode(false); setAccent(b.dataset.a); }));
+  let savedAccent = 'amber';
+  try { savedAccent = localStorage.getItem('accent') || 'amber'; } catch (e) {}
+  setAccent(savedAccent);
+
+  addEventListener('pointerdown', (e) => {
+    if (e.target.closest('input,textarea,.pal')) return;
+    for (let i = 0; i < 9; i++) {
+      const s = document.createElement('i');
+      s.className = 'spark';
+      const ang = (Math.PI * 2 * i) / 9 + Math.random() * .5;
+      const dist = 26 + Math.random() * 30;
+      s.style.left = e.clientX + 'px';
+      s.style.top = e.clientY + 'px';
+      s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      s.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 650);
+    }
+  });
+
+  $('#copy-code').addEventListener('click', () => {
+    navigator.clipboard?.writeText($('.code pre').textContent).then(() => toast('Code copied'), () => {});
+  });
+
+  const rainOnce = () => {
+    if ($('#rain')) return;
+    const cv = document.createElement('canvas');
+    cv.id = 'rain';
+    document.body.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    cv.width = innerWidth; cv.height = innerHeight;
+    const size = 16;
+    const cols = Math.ceil(cv.width / size);
+    const drops = Array.from({ length: cols }, () => Math.random() * -40);
+    const glyphs = '01LUAUPYJS{}();=<>/'.split('');
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--a1').trim() || '#e8a24a';
+    let last = 0;
+    const t0 = performance.now();
+    const frame = (t) => {
+      if (t - t0 > 4500) { cv.style.opacity = 0; setTimeout(() => cv.remove(), 700); return; }
+      if (t - last > 45) {
+        last = t;
+        ctx.fillStyle = 'rgba(7,9,11,.12)';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = color;
+        ctx.font = size + 'px monospace';
+        drops.forEach((y, i) => {
+          ctx.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], i * size, y * size);
+          drops[i] = y * size > cv.height && Math.random() > .975 ? 0 : y + 1;
+        });
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  window.__rain = rainOnce;
+
+  const pal = $('#pal');
+  const palIn = $('#pal-in');
+  const palList = $('#pal-list');
+  const go = (hash) => () => { location.hash = hash; };
+  const palItems = [
+    ['Go to Home', 'section', go('#home')],
+    ['Go to About', 'section', go('#about')],
+    ['Go to Skills', 'section', go('#skills')],
+    ['Go to Work', 'section', go('#projects')],
+    ['Go to Pricing', 'section', go('#pricing')],
+    ['Go to Contact', 'section', go('#contact')],
+    ['Open the terminal', 'focus', () => { $('.term').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#term-in').focus(), 500); }],
+    ['Copy email', 'copy', () => $('#copy-mail').click()],
+    ['Copy Discord name', 'copy', () => $('#copy-discord').click()],
+    ['Open Roblox profile', 'link', () => window.open('https://www.roblox.com/users/797852761/profile', '_blank', 'noopener')],
+    ['Toggle imperial mode', 'mode', () => $('#mode').click()],
+    ['Matrix rain', 'fun', rainOnce]
+  ];
+  let palShown = palItems;
+  let palSel = 0;
+  const palRender = () => {
+    palList.textContent = '';
+    palShown.forEach((it, i) => {
+      const li = document.createElement('li');
+      if (i === palSel) li.className = 'sel';
+      li.append(it[0]);
+      const sm = document.createElement('small');
+      sm.textContent = it[1];
+      li.appendChild(sm);
+      li.addEventListener('click', () => palRun(it));
+      palList.appendChild(li);
+    });
+    const s = palList.querySelector('.sel');
+    if (s) s.scrollIntoView({ block: 'nearest' });
+  };
+  const palClose = () => { pal.hidden = true; };
+  const palRun = (it) => { palClose(); it[2](); };
+  const palOpen = () => { pal.hidden = false; palIn.value = ''; palShown = palItems; palSel = 0; palRender(); palIn.focus(); };
+  window.__palOpen = palOpen;
+  $('#pal-open').addEventListener('click', palOpen);
+  palIn.addEventListener('input', () => {
+    const q = palIn.value.toLowerCase();
+    palShown = palItems.filter((it) => it[0].toLowerCase().includes(q));
+    palSel = 0;
+    palRender();
+  });
+  pal.addEventListener('click', (e) => { if (e.target === pal) palClose(); });
+  addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.hidden ? palOpen() : palClose(); return; }
+    if (pal.hidden) return;
+    if (e.key === 'Escape') palClose();
+    else if (e.key === 'ArrowDown') { e.preventDefault(); if (palShown.length) { palSel = (palSel + 1) % palShown.length; palRender(); } }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (palShown.length) { palSel = (palSel - 1 + palShown.length) % palShown.length; palRender(); } }
+    else if (e.key === 'Enter' && palShown[palSel]) palRun(palShown[palSel]);
+  });
+
+  const fmtVisits = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
+  $$('.members').forEach((el) => {
+    fetch(`https://games.roproxy.com/v2/groups/${el.dataset.gid}/games?accessFilter=2&limit=10&sortOrder=Desc`)
+      .then((r) => r.json())
+      .then((j) => {
+        const top = (j.data || []).slice().sort((a, b) => b.placeVisits - a.placeVisits)[0];
+        if (!top) return;
+        const t = document.createElement('span');
+        t.className = 'topgame mono';
+        t.append('Top game ');
+        const b = document.createElement('b');
+        b.textContent = top.name;
+        t.appendChild(b);
+        t.append(` with ${fmtVisits(top.placeVisits)} visits`);
+        el.after(t);
+      })
+      .catch(() => {});
+  });
 
   const kon = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65];
   let ki = 0;

@@ -192,6 +192,38 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .term-chips button{background:var(--card);border:1px solid var(--line);border-radius:100px;padding:5px 14px;font-size:.76rem;color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s}
 .term-chips button:hover{color:var(--text);border-color:var(--a1)}
 
+.kbd{background:none;border:1px solid var(--line);border-radius:100px;padding:6px 12px;font-size:.72rem;color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s}
+.kbd:hover{color:var(--text);border-color:var(--a1)}
+.copy{margin-left:auto;background:none;border:1px solid var(--line);border-radius:100px;padding:3px 12px;font-size:.7rem;color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s}
+.copy:hover{color:var(--text);border-color:var(--a1)}
+.topgame{display:block;font-size:.74rem;color:var(--mute);margin-bottom:6px}
+.topgame b{color:var(--text);font-weight:500}
+
+.pal{position:fixed;inset:0;z-index:700;display:grid;place-items:start center;padding-top:16vh;background:rgba(0,0,0,.6)}
+.pal[hidden]{display:none}
+.pal-box{width:min(560px,92%);border:1px solid var(--line);border-radius:18px;background:#0d0f14;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#pal-in{border:none;border-bottom:1px solid var(--line);border-radius:0;padding:18px 22px;font-size:1.05rem;background:transparent;box-shadow:none}
+#pal-in:focus{border-color:var(--line)}
+#pal-list{list-style:none;max-height:340px;overflow:auto;padding:8px}
+#pal-list li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--mute)}
+#pal-list li small{font-family:'JetBrains Mono',monospace;font-size:.7rem;opacity:.7}
+#pal-list li.sel{background:rgba(255,255,255,.06);color:var(--text)}
+
+.accents{display:flex;gap:8px;align-items:center}
+.accents button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:transform .2s,border-color .2s}
+.accents button:hover{transform:scale(1.2)}
+.accents button.on{border-color:var(--text)}
+.accents [data-a="amber"]{background:#e8a24a}.accents [data-a="teal"]{background:#3fb6c4}.accents [data-a="violet"]{background:#9a7dff}.accents [data-a="rose"]{background:#ff6f91}
+[data-accent="teal"]{--a1:#3fb6c4;--a2:#c4f4f8;--grad:linear-gradient(120deg,#1f8fa0,#d9fbff 60%,#3fb6c4)}
+[data-accent="violet"]{--a1:#9a7dff;--a2:#e1d8ff;--grad:linear-gradient(120deg,#6a4be0,#eee8ff 60%,#9a7dff)}
+[data-accent="rose"]{--a1:#ff6f91;--a2:#ffd3dd;--grad:linear-gradient(120deg,#d93c66,#ffe4ea 60%,#ff6f91)}
+
+.spark{position:fixed;width:5px;height:5px;border-radius:50%;background:var(--a1);pointer-events:none;z-index:999;animation:spark .6s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:998;pointer-events:none;transition:opacity .6s}
+
+@media (max-width:860px){.kbd{display:none}}
+
 .greet{font-size:.8rem;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
 .greet:empty{display:none}
 
@@ -275,7 +307,7 @@ radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px
 @keyframes twinkle{from{opacity:.35}to{opacity:.9}}
 .hero-inner{position:relative;z-index:1}
 
-.imperial{--a1:#d4503a;--a2:#ffc2b6;--grad:linear-gradient(120deg,#a8281a,#ffb3a5 60%,#d4503a)}
+html.imperial{--a1:#d4503a;--a2:#ffc2b6;--grad:linear-gradient(120deg,#a8281a,#ffb3a5 60%,#d4503a)}
 .imperial body::before,body.imperial::before{background:radial-gradient(900px 500px at 85% -5%,rgba(212,80,58,.18),transparent 70%),radial-gradient(700px 500px at 0% 60%,rgba(212,80,58,.08),transparent 70%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/56px 56px}
 .imperial .stat-banner,.imperial .price-top{background:linear-gradient(120deg,rgba(212,80,58,.16),rgba(255,255,255,.02) 60%)}
 .imperial .card:hover,.imperial .faq details[open]{border-color:rgba(212,80,58,.5)}

@@ -23,6 +23,7 @@
     <a href="#pricing">Pricing</a>
     <a href="#contact">Contact</a>
   </nav>
+  <button class="kbd mono" id="pal-open" type="button" aria-label="Open command palette">Ctrl K</button>
   <div class="clocks mono" aria-label="World clock">
     <div class="clock"><small>Mist · Timezone</small><b id="clock-me">--:--:--</b></div>
     <div class="clock you"><small>You</small><b id="clock-you">--:--:--</b></div>
@@ -72,7 +73,7 @@
     </article>
   </div>
   <div class="code card" aria-label="Luau code example">
-    <div class="code-head mono"><i></i><i></i><i></i><span>PlayerJoin.server.luau</span></div>
+    <div class="code-head mono"><i></i><i></i><i></i><span>PlayerJoin.server.luau</span><button type="button" class="copy mono" id="copy-code">Copy</button></div>
 <pre class="mono"><span class="k">local</span> Players = <span class="k">game</span>:<span class="f">GetService</span>(<span class="s">"Players"</span>)
 
 Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</span>(player)
@@ -224,10 +225,22 @@ Players.PlayerAdded:<span class="f">Connect</span>(<span class="k">function</spa
 
 <footer class="footer">
   <span class="mono">© <span id="year"></span> Mistmade</span>
+  <div class="accents" id="accents" aria-label="Accent color">
+    <button type="button" data-a="amber" title="Amber"></button>
+    <button type="button" data-a="teal" title="Teal"></button>
+    <button type="button" data-a="violet" title="Violet"></button>
+    <button type="button" data-a="rose" title="Rose"></button>
+  </div>
   <button class="mode mono" id="mode" type="button">Imperial mode</button>
   <a href="#home" class="mono">Back to top ↑</a>
 </footer>
 
+<div class="pal" id="pal" hidden>
+  <div class="pal-box">
+    <input id="pal-in" placeholder="Type a command or search" autocomplete="off" spellcheck="false" aria-label="Command palette">
+    <ul id="pal-list"></ul>
+  </div>
+</div>
 <div id="glow" aria-hidden="true"></div>
 <a href="#home" id="totop" aria-label="Back to top"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" class="trk"/><circle cx="22" cy="22" r="20" class="ring" id="totop-ring"/></svg><span>↑</span></a>
 <div class="toast mono" id="toast"></div>
