@@ -192,6 +192,26 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .term-chips button{background:var(--card);border:1px solid var(--line);border-radius:100px;padding:5px 14px;font-size:.76rem;color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s}
 .term-chips button:hover{color:var(--text);border-color:var(--a1)}
 
+.greet{font-size:.8rem;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+.greet:empty{display:none}
+
+.rb{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:16px;padding:24px 26px}
+.rb[hidden]{display:none}
+.rb-ava{position:relative;flex:none}
+.rb-ava img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#1c2030;border:3px solid var(--line);display:block}
+.rb-ava i{position:absolute;right:2px;bottom:4px;width:20px;height:20px;border-radius:50%;border:4px solid #0f1117;background:#747f8d}
+.rb-ava i.on{background:#3ba55d}.rb-ava i.game{background:#2f8fff}.rb-ava i.studio{background:#e8a24a}
+.rb-id{flex:1;min-width:200px}
+.rb-id small{font-size:.68rem;color:var(--a1);text-transform:uppercase;letter-spacing:.08em}
+.rb-id b{display:block;font-family:'Space Grotesk',sans-serif;font-size:1.5rem;line-height:1.15}
+.rb-id>span{color:var(--mute);font-size:.82rem}
+.rb-id p{margin-top:6px;font-size:.9rem;color:var(--text)}
+.rb-stats{display:flex;gap:26px}
+.rb-stats div{display:flex;flex-direction:column;align-items:flex-start}
+.rb-stats b{font-family:'Space Grotesk',sans-serif;font-size:1.7rem;line-height:1}
+.rb-stats span{font-size:.68rem;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+@media (max-width:560px){.rb-stats{gap:18px}}
+
 .members{display:inline-block;margin:2px 0 6px;font-size:.74rem;color:var(--a2);padding:3px 10px;border:1px solid var(--line);border-radius:100px;background:rgba(7,9,11,.6);align-self:flex-start}
 .members[hidden]{display:none}
 .find a{color:var(--text);transition:color .2s}

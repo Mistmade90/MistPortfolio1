@@ -2,6 +2,8 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
 
+  const setText = (id, v) => { $(id).textContent = v; };
+
   const toast = (msg) => {
     const t = $('#toast');
     t.textContent = msg;
@@ -234,7 +236,7 @@
     out.scrollTop = out.scrollHeight;
   };
   const commands = {
-    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   github   discord   imperial   ls   time   clear'],
+    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   discord   imperial   ls   time   clear'],
     whoami: () => ['Mistmade, developer and scripter. Head Developer at BTGE.'],
     skills: () => ['JavaScript, Luau, Lua and Python'],
     work: () => ['BTGE  Head Developer, Head Scripter (current)', 'IRF   Scripter, Contractor (current)', 'JTGR  Deputy Head Developer, Head Scripter (former)'],
@@ -245,7 +247,6 @@
     time: () => [new Date().toLocaleString('en-GB')],
     date: () => [new Date().toLocaleString('en-GB')],
     ls: () => ['about  skills  work  pricing  contact'],
-    github: () => ['github.com/Mistmade90'],
     discord: () => ['mistmade90 on Discord, send me a DM'],
     imperial: () => { modeBtn.click(); return ['Toggled imperial mode']; },
     'sudo hire mist': () => ['Permission granted. Send me a DM and we start.'],
@@ -299,10 +300,43 @@
       .catch(() => {});
   });
 
-  fetch('https://api.github.com/users/Mistmade90')
-    .then((r) => r.json())
-    .then((u) => { if (u.public_repos !== undefined) $('#gh-meta').textContent = `${u.public_repos} public repos`; })
-    .catch(() => {});
+  const RBX = 797852761;
+  const loadRoblox = () => {
+    fetch(`https://users.roproxy.com/v1/users/${RBX}`).then((r) => r.json()).then((u) => {
+      if (!u.id) return;
+      $('#rb').hidden = false;
+      setText('#rb-name', u.displayName || u.name);
+      setText('#rb-handle', u.name);
+      const years = Math.floor((Date.now() - new Date(u.created)) / 31557600000);
+      setText('#rb-age', years);
+    }).catch(() => {});
+    fetch(`https://friends.roproxy.com/v1/users/${RBX}/friends/count`).then((r) => r.json()).then((j) => setText('#rb-friends', j.count)).catch(() => {});
+    fetch(`https://friends.roproxy.com/v1/users/${RBX}/followers/count`).then((r) => r.json()).then((j) => setText('#rb-followers', j.count)).catch(() => {});
+    fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${RBX}&size=150x150&format=Png`).then((r) => r.json()).then((j) => {
+      const url = j.data && j.data[0] && j.data[0].imageUrl;
+      if (url) $('#rb-avatar').src = url;
+    }).catch(() => {});
+  };
+  const loadRobloxPresence = () => {
+    fetch('https://presence.roproxy.com/v1/presence/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userIds: [RBX] }) })
+      .then((r) => r.json())
+      .then((j) => {
+        const p = j.userPresences && j.userPresences[0];
+        if (!p) return;
+        const map = [['Offline right now', ''], ['Online on Roblox', 'on'], ['Playing a game', 'game'], ['Working in Roblox Studio', 'studio']];
+        const [text, cls] = map[p.userPresenceType] || map[0];
+        setText('#rb-presence', text);
+        $('#rb-dot').className = cls;
+      })
+      .catch(() => {});
+  };
+  loadRoblox();
+  loadRobloxPresence();
+  setInterval(loadRobloxPresence, 30000);
+  setInterval(loadRoblox, 300000);
+
+  const hr = new Date().getHours();
+  setText('#greet', hr < 5 ? 'Late night session' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening');
 
   $('#copy-mail').addEventListener('click', (e) => {
     e.preventDefault();
