@@ -46,6 +46,8 @@
       const y = scrollY;
       const h = document.documentElement.scrollHeight - innerHeight;
       $('#progress').style.width = (y / h * 100) + '%';
+      $('#totop').classList.toggle('show', y > 500);
+      $('#totop-ring').style.strokeDashoffset = 125.7 * (1 - y / h);
       let cur = '';
       secs.forEach((s) => { if (y >= s.offsetTop - 200) cur = s.id; });
       navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
@@ -232,7 +234,7 @@
     out.scrollTop = out.scrollHeight;
   };
   const commands = {
-    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   time   clear'],
+    help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   github   discord   imperial   ls   time   clear'],
     whoami: () => ['Mistmade, developer and scripter. Head Developer at BTGE.'],
     skills: () => ['JavaScript, Luau, Lua and Python'],
     work: () => ['BTGE  Head Developer, Head Scripter (current)', 'IRF   Scripter, Contractor (current)', 'JTGR  Deputy Head Developer, Head Scripter (former)'],
@@ -241,6 +243,13 @@
     bugs: () => ['Bugs in my work get fixed for free. You only pay for the product.'],
     contact: () => ['Email    mistmade90@gmail.com', 'Discord  mistmade90', 'Roblox   Mistmade90'],
     time: () => [new Date().toLocaleString('en-GB')],
+    date: () => [new Date().toLocaleString('en-GB')],
+    ls: () => ['about  skills  work  pricing  contact'],
+    github: () => ['github.com/Mistmade90'],
+    discord: () => ['mistmade90 on Discord, send me a DM'],
+    imperial: () => { modeBtn.click(); return ['Toggled imperial mode']; },
+    'sudo hire mist': () => ['Permission granted. Send me a DM and we start.'],
+    sudo: () => ['Nice try. Only the Emperor has root access.'],
     clear: () => { out.textContent = ''; return []; }
   };
   const history = [];
@@ -272,6 +281,28 @@
   };
   modeBtn.addEventListener('click', () => { const on = !document.body.classList.contains('imperial'); setMode(on); if (on) toast('The Empire approves'); });
   try { if (localStorage.getItem('imperial') === '1') setMode(true); } catch (e) {}
+
+  const kon = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65];
+  let ki = 0;
+  addEventListener('keydown', (e) => {
+    ki = e.keyCode === kon[ki] ? ki + 1 : 0;
+    if (ki === kon.length) { ki = 0; setMode(!document.body.classList.contains('imperial')); toast('Secret unlocked'); }
+  });
+
+  const baseTitle = document.title;
+  document.addEventListener('visibilitychange', () => { document.title = document.hidden ? 'Come back, I am still here' : baseTitle; });
+
+  $$('.members').forEach((el) => {
+    fetch(`https://groups.roproxy.com/v1/groups/${el.dataset.gid}`)
+      .then((r) => r.json())
+      .then((g) => { if (g.memberCount) { el.textContent = `${g.memberCount.toLocaleString('en-GB')} group members`; el.hidden = false; } })
+      .catch(() => {});
+  });
+
+  fetch('https://api.github.com/users/Mistmade90')
+    .then((r) => r.json())
+    .then((u) => { if (u.public_repos !== undefined) $('#gh-meta').textContent = `${u.public_repos} public repos`; })
+    .catch(() => {});
 
   $('#copy-mail').addEventListener('click', (e) => {
     e.preventDefault();

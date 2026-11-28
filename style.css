@@ -192,6 +192,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .term-chips button{background:var(--card);border:1px solid var(--line);border-radius:100px;padding:5px 14px;font-size:.76rem;color:var(--mute);cursor:pointer;transition:color .2s,border-color .2s}
 .term-chips button:hover{color:var(--text);border-color:var(--a1)}
 
+.members{display:inline-block;margin:2px 0 6px;font-size:.74rem;color:var(--a2);padding:3px 10px;border:1px solid var(--line);border-radius:100px;background:rgba(7,9,11,.6);align-self:flex-start}
+.members[hidden]{display:none}
+.find a{color:var(--text);transition:color .2s}
+.find a:hover{color:var(--a1)}
+.find em{font-style:normal;color:var(--mute);font-size:.78rem;margin-left:6px}
+
+#totop{position:fixed;right:22px;bottom:22px;width:48px;height:48px;z-index:90;display:grid;place-items:center;border-radius:50%;background:rgba(10,11,16,.9);opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .3s,transform .3s}
+#totop.show{opacity:1;transform:none;pointer-events:auto}
+#totop svg{position:absolute;inset:2px;width:44px;height:44px;transform:rotate(-90deg)}
+#totop circle{fill:none;stroke-width:2.5}
+#totop .trk{stroke:var(--line)}
+#totop .ring{stroke:var(--a1);stroke-dasharray:125.7;stroke-dashoffset:125.7;stroke-linecap:round}
+#totop span{font-size:1.05rem;color:var(--text)}
+#totop:hover span{color:var(--a1)}
+
 .dc{margin-top:16px;padding:0;overflow:hidden}
 .dc[hidden]{display:none}
 .dc:hover{transform:none}
