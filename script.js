@@ -233,7 +233,7 @@
   };
   const commands = {
     help: () => ['Commands you can try', 'whoami   skills   work   visits   price   bugs   contact   time   clear'],
-    whoami: () => ['Mistmade90, developer and scripter. Head Developer at BTGE.'],
+    whoami: () => ['Mistmade, developer and scripter. Head Developer at BTGE.'],
     skills: () => ['JavaScript, Luau, Lua and Python'],
     work: () => ['BTGE  Head Developer, Head Scripter (current)', 'IRF   Scripter, Contractor (current)', 'JTGR  Deputy Head Developer, Head Scripter (former)'],
     visits: () => ['Nearly 5M contributed place visits across all games I developed for'],
