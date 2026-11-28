@@ -3,6 +3,16 @@
   const $$ = (s) => [...document.querySelectorAll(s)];
 
   const setText = (id, v) => { $(id).textContent = v; };
+  const countTo = (id, n) => {
+    const el = $(id);
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min((t - t0) / 1200, 1);
+      el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
 
   const toast = (msg) => {
     const t = $('#toast');
